@@ -1,0 +1,969 @@
+/* =============================================
+   网络设备自动配置备份系统 - 赛博朋克风格
+   深蓝 + 青色霓虹
+   ============================================= */
+
+/* ---------- 全局基础样式 ---------- */
+:root {
+    --primary-color: #00ffff;
+    --secondary-color: #0080ff;
+    --bg-dark: #0a0e1a;
+    --bg-card: rgba(10, 20, 40, 0.85);
+    --border-color: rgba(0, 255, 255, 0.2);
+    --text-primary: #00ffff;
+    --text-secondary: rgba(0, 255, 255, 0.7);
+    --text-muted: rgba(0, 255, 255, 0.4);
+    --glow-color: rgba(0, 255, 255, 0.3);
+    --danger-color: #ff0040;
+    --success-color: #00ff88;
+    --warning-color: #ffaa00;
+    --border-radius: 0.5rem;
+    --shadow-sm: 0 0 10px rgba(0, 255, 255, 0.1);
+    --shadow-md: 0 0 20px rgba(0, 255, 255, 0.15);
+    --shadow-lg: 0 0 30px rgba(0, 255, 255, 0.2);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ---------- 粒子背景 ---------- */
+#particles-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ---------- 网格背景 ---------- */
+.grid-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+        linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* ---------- 主内容区域 ---------- */
+.container-fluid {
+    position: relative;
+    z-index: 10;
+}
+
+/* ---------- 模态框层级修复 ---------- */
+.modal-backdrop {
+    z-index: -1 !important;
+}
+
+/* ---------- 导航栏样式 ---------- */
+.navbar {
+    background: rgba(10, 20, 40, 0.95) !important;
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    color: var(--primary-color) !important;
+    text-shadow: 0 0 10px var(--glow-color);
+}
+
+.nav-link {
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+    border-radius: var(--border-radius);
+    transition: all 0.3s ease;
+    color: var(--text-secondary) !important;
+    border: 1px solid transparent;
+}
+
+.nav-link:hover {
+    background-color: rgba(0, 255, 255, 0.1);
+    color: var(--primary-color) !important;
+    border-color: var(--border-color);
+    text-shadow: 0 0 10px var(--glow-color);
+}
+
+.nav-link.active {
+    background-color: rgba(0, 255, 255, 0.15) !important;
+    color: var(--primary-color) !important;
+    border-color: var(--primary-color);
+    text-shadow: 0 0 10px var(--glow-color);
+}
+
+/* ---------- 页面标题 ---------- */
+.page-title {
+    color: var(--primary-color);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px var(--glow-color);
+}
+
+.page-title hr {
+    border-color: var(--border-color);
+    opacity: 0.5;
+}
+
+/* ---------- 卡片样式 ---------- */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-md);
+}
+
+.card-header {
+    background: rgba(0, 255, 255, 0.05) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    color: var(--primary-color);
+}
+
+.card-header h5,
+.card-header h6 {
+    color: var(--primary-color);
+    letter-spacing: 1px;
+}
+
+/* ---------- 统计卡片 ---------- */
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.stat-icon.bg-primary {
+    background: rgba(0, 255, 255, 0.15) !important;
+    color: var(--primary-color) !important;
+}
+
+.stat-icon.bg-success {
+    background: rgba(0, 255, 136, 0.15) !important;
+    color: var(--success-color) !important;
+}
+
+.stat-icon.bg-warning {
+    background: rgba(255, 170, 0, 0.15) !important;
+    color: var(--warning-color) !important;
+}
+
+.stat-icon.bg-info {
+    background: rgba(0, 128, 255, 0.15) !important;
+    color: var(--secondary-color) !important;
+}
+
+.stat-label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+
+.stat-value {
+    color: var(--primary-color);
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 0 0 10px var(--glow-color);
+}
+
+/* ---------- 表格样式 ---------- */
+.table {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.table thead th {
+    background: rgba(0, 255, 255, 0.08);
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--border-color);
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 12px 15px;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: rgba(0, 255, 255, 0.05);
+}
+
+.table td {
+    border-color: rgba(0, 255, 255, 0.1);
+    padding: 10px 15px;
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background: rgba(0, 255, 255, 0.08);
+    color: var(--primary-color);
+}
+
+/* ---------- 表单样式 ---------- */
+.form-control {
+    background: rgba(0, 20, 40, 0.6);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+
+.form-select {
+    background: rgba(0, 20, 40, 0.6);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2300ffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: rgba(0, 30, 60, 0.8);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 15px var(--glow-color);
+    color: var(--text-primary);
+}
+
+.form-select option {
+    background: #0a1428;
+    color: var(--text-primary);
+}
+
+.form-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.input-group-text {
+    background: rgba(0, 255, 255, 0.1);
+    border: 1px solid var(--border-color);
+    color: var(--primary-color);
+}
+
+/* ---------- 按钮样式 ---------- */
+.btn {
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0080ff 0%, #00ffff 100%);
+    border: none;
+    color: #000;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0, 255, 255, 0.4);
+    color: #000;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #00cc66 0%, #00ff88 100%);
+    border: none;
+    color: #000;
+    font-weight: 600;
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+    color: #000;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #cc8800 0%, #ffaa00 100%);
+    border: none;
+    color: #000;
+    font-weight: 600;
+}
+
+.btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(255, 170, 0, 0.4);
+    color: #000;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #cc0033 0%, #ff0040 100%);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(255, 0, 64, 0.4);
+    color: #fff;
+}
+
+.btn-outline-primary {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+    background: rgba(0, 255, 255, 0.2);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    box-shadow: 0 0 15px var(--glow-color);
+}
+
+.btn-outline-secondary {
+    border-color: var(--text-muted);
+    color: var(--text-muted);
+}
+
+.btn-outline-secondary:hover {
+    background: rgba(0, 255, 255, 0.1);
+    border-color: var(--text-secondary);
+    color: var(--text-secondary);
+}
+
+.btn-outline-danger {
+    border-color: var(--danger-color);
+    color: var(--danger-color);
+}
+
+.btn-outline-danger:hover {
+    background: rgba(255, 0, 64, 0.2);
+    border-color: var(--danger-color);
+    color: var(--danger-color);
+}
+
+.btn-outline-warning {
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+}
+
+.btn-outline-warning:hover {
+    background: rgba(255, 170, 0, 0.2);
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+}
+
+/* ---------- 徽章样式 ---------- */
+.badge {
+    letter-spacing: 1px;
+    font-weight: 500;
+}
+
+.badge.bg-primary {
+    background: rgba(0, 255, 255, 0.2) !important;
+    color: var(--primary-color) !important;
+    border: 1px solid var(--border-color);
+}
+
+.badge.bg-success {
+    background: rgba(0, 255, 136, 0.2) !important;
+    color: var(--success-color) !important;
+    border: 1px solid rgba(0, 255, 136, 0.3);
+}
+
+.badge.bg-danger {
+    background: rgba(255, 0, 64, 0.2) !important;
+    color: var(--danger-color) !important;
+    border: 1px solid rgba(255, 0, 64, 0.3);
+}
+
+.badge.bg-warning {
+    background: rgba(255, 170, 0, 0.2) !important;
+    color: var(--warning-color) !important;
+    border: 1px solid rgba(255, 170, 0, 0.3);
+}
+
+.badge.bg-info {
+    background: rgba(0, 128, 255, 0.2) !important;
+    color: var(--secondary-color) !important;
+    border: 1px solid rgba(0, 128, 255, 0.3);
+}
+
+.badge.bg-secondary {
+    background: rgba(0, 255, 255, 0.1) !important;
+    color: var(--text-muted) !important;
+    border: 1px solid var(--border-color);
+}
+
+.badge.bg-light {
+    background: rgba(0, 255, 255, 0.15) !important;
+    color: var(--primary-color) !important;
+}
+
+/* ---------- 用户权限徽章样式 ---------- */
+.perm-badge {
+    background: rgba(0, 255, 255, 0.15) !important;
+    color: #000000 !important;
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    font-weight: 600;
+}
+
+/* ---------- 状态指示器 ---------- */
+.status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 8px;
+    box-shadow: 0 0 10px currentColor;
+}
+
+.status-dot.online {
+    background-color: var(--success-color);
+    color: var(--success-color);
+    box-shadow: 0 0 10px var(--success-color);
+}
+
+.status-dot.offline {
+    background-color: var(--danger-color);
+    color: var(--danger-color);
+    box-shadow: 0 0 10px var(--danger-color);
+}
+
+.status-dot.unknown {
+    background-color: var(--warning-color);
+    color: var(--warning-color);
+    box-shadow: 0 0 10px var(--warning-color);
+}
+
+/* ---------- 输出框/配置预览框 ---------- */
+.output-box,
+.config-preview-box,
+.config-view-box,
+.config-diff-box {
+    background: rgba(0, 10, 20, 0.8);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 15px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    min-height: 200px;
+    max-height: 500px;
+    overflow-y: auto;
+    line-height: 1.6;
+}
+
+.output-box pre,
+.config-view-box pre {
+    color: var(--text-primary);
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* 输出行样式 */
+.output-line {
+    padding: 2px 0;
+}
+
+.output-line.command {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.output-line.output {
+    color: var(--text-secondary);
+}
+
+.output-line.success {
+    color: var(--success-color);
+}
+
+.output-line.error {
+    color: var(--danger-color);
+}
+
+/* ---------- 差异比较样式 ---------- */
+.diff-line {
+    padding: 3px 10px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.85rem;
+}
+
+.diff-line-header {
+    background: rgba(0, 255, 255, 0.1);
+    color: var(--primary-color);
+    padding: 5px 10px;
+    font-weight: 600;
+}
+
+.diff-line.added {
+    background: rgba(0, 255, 136, 0.1);
+    color: var(--success-color);
+}
+
+.diff-line.removed {
+    background: rgba(255, 0, 64, 0.1);
+    color: var(--danger-color);
+}
+
+.diff-line.unchanged {
+    color: var(--text-muted);
+}
+
+/* ---------- 模态框样式 ---------- */
+.modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-lg);
+}
+
+/* 确保模态框可以点击 */
+.modal.show {
+    display: block !important;
+}
+
+.modal-dialog {
+    pointer-events: auto;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-color);
+    background: rgba(0, 255, 255, 0.05);
+}
+
+.modal-title {
+    color: var(--primary-color);
+}
+
+.modal-body {
+    color: var(--text-primary);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ---------- Toast 样式 ---------- */
+.toast {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.toast-header {
+    background: rgba(0, 255, 255, 0.05);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+/* ---------- 下拉菜单样式 ---------- */
+.dropdown-menu {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-lg);
+}
+
+.dropdown-item {
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+}
+
+.dropdown-item:hover {
+    background: rgba(0, 255, 255, 0.1);
+    color: var(--primary-color);
+}
+
+.dropdown-item-text {
+    color: var(--text-muted);
+}
+
+.dropdown-divider {
+    border-color: var(--border-color);
+}
+
+/* ---------- 进度条样式 ---------- */
+.progress {
+    background: rgba(0, 20, 40, 0.6);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    height: 25px;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, #0080ff, #00ffff);
+    box-shadow: 0 0 15px var(--glow-color);
+}
+
+/* ---------- 分页样式 ---------- */
+.page-link {
+    background: var(--bg-card);
+    border-color: var(--border-color);
+    color: var(--text-secondary);
+}
+
+.page-link:hover {
+    background: rgba(0, 255, 255, 0.1);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.page-item.active .page-link {
+    background: rgba(0, 255, 255, 0.2);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* ---------- 标签页样式 ---------- */
+.nav-tabs {
+    border-bottom-color: var(--border-color);
+}
+
+.nav-tabs .nav-link {
+    color: var(--text-muted);
+    border: 1px solid transparent;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--primary-color);
+    border-color: var(--border-color);
+    background: rgba(0, 255, 255, 0.05);
+}
+
+.nav-tabs .nav-link.active {
+    background: rgba(0, 255, 255, 0.1);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    border-bottom-color: transparent;
+}
+
+/* ---------- 复选框样式 ---------- */
+.form-check-input {
+    background-color: rgba(0, 20, 40, 0.6);
+    border-color: var(--border-color);
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.form-check-input:focus {
+    box-shadow: 0 0 10px var(--glow-color);
+    border-color: var(--primary-color);
+}
+
+.form-check-label {
+    color: var(--text-secondary);
+}
+
+/* ---------- 滚动条样式 ---------- */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(0, 10, 20, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 255, 0.3);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 255, 255, 0.5);
+}
+
+/* ---------- 动画效果 ---------- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+@keyframes glow {
+    0%, 100% { box-shadow: 0 0 5px var(--glow-color); }
+    50% { box-shadow: 0 0 20px var(--glow-color); }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+
+.pulse {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.glow {
+    animation: glow 2s ease-in-out infinite;
+}
+
+/* ---------- 页面切换动画 ---------- */
+.page-section {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* ---------- 响应式调整 ---------- */
+@media (max-width: 768px) {
+    .stat-value {
+        font-size: 1.4rem;
+    }
+
+    .card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* ---------- 特殊效果 ---------- */
+
+/* 扫描线效果 */
+.scan-effect::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+    animation: scan 3s linear infinite;
+    opacity: 0.3;
+}
+
+@keyframes scan {
+    0% { top: 0; }
+    100% { top: 100%; }
+}
+
+/* 霓虹文字效果 */
+.neon-text {
+    color: var(--primary-color);
+    text-shadow: 0 0 10px var(--glow-color);
+}
+
+/* 边框发光效果 */
+.glow-border {
+    border: 1px solid var(--primary-color);
+    box-shadow: 0 0 10px var(--glow-color);
+}
+
+/* ---------- 设备详情面板 ---------- */
+#device-detail-content {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* ---------- 加载动画 ---------- */
+.fa-spin {
+    animation: fa-spin 1s infinite linear;
+}
+
+@keyframes fa-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ---------- 空状态提示 ---------- */
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+/* ---------- 链接样式 ---------- */
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+a:hover {
+    color: var(--secondary-color);
+    text-shadow: 0 0 10px var(--glow-color);
+}
+
+/* ---------- 代码样式 ---------- */
+code {
+    background: rgba(0, 255, 255, 0.1);
+    color: var(--primary-color);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Consolas', monospace;
+}
+
+/* ---------- 分割线 ---------- */
+hr {
+    border-color: var(--border-color);
+    opacity: 0.5;
+}
+
+/* ---------- 阴影效果 ---------- */
+.shadow-sm {
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.shadow-md {
+    box-shadow: var(--shadow-md) !important;
+}
+
+.shadow-lg {
+    box-shadow: var(--shadow-lg) !important;
+}
+
+/* ---------- 设备列表样式（与仪表盘设备概览一致） ---------- */
+.device-list-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    border-bottom: 1px solid rgba(0, 255, 255, 0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.device-list-item:hover {
+    background: rgba(0, 255, 255, 0.08);
+}
+
+.device-list-item.active {
+    background: rgba(0, 255, 255, 0.12);
+    border-left: 3px solid var(--primary-color);
+}
+
+.device-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 255, 255, 0.1);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
+.device-info {
+    flex: 1;
+}
+
+.device-name {
+    font-weight: 600;
+    color: #ffffff;
+    font-size: 0.95rem;
+    margin-bottom: 3px;
+}
+
+.device-ip {
+    color: var(--primary-color);
+    font-size: 0.85rem;
+    font-family: 'Consolas', monospace;
+    background: rgba(0, 255, 255, 0.08);
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.device-description {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-top: 3px;
+}
+
+/* ---------- 设备详情样式（与仪表盘设备概览一致） ---------- */
+.detail-item {
+    background: rgba(0, 255, 255, 0.05);
+    border: 1px solid rgba(0, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 12px 15px;
+}
+
+.detail-label {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.detail-value {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+#detail-ip {
+    color: var(--primary-color);
+    font-family: 'Consolas', monospace;
+    background: rgba(0, 255, 255, 0.08);
+    padding: 4px 10px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+#detail-model {
+    color: var(--primary-color);
+}
+
+#detail-name {
+    color: #ffffff;
+    font-size: 1.1rem;
+}
+
+/* 设备详情标题 */
+#device-detail-title {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* 设备详情操作区域标题 */
+#device-detail-content h6 {
+    color: var(--primary-color);
+    border-color: var(--border-color) !important;
+}
+}

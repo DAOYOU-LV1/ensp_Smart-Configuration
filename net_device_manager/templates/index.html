@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网络设备自动配置备份系统</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 图标库 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- 自定义样式 -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+    <!-- 粒子背景 -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- 网格背景 -->
+    <div class="grid-bg"></div>
+
+    <!-- ==================== 顶部导航栏 ==================== -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-spider me-2"></i>NET SPIDER
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-page="dashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i>仪表盘
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="devices">
+                            <i class="fas fa-server me-1"></i>设备管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="commands">
+                            <i class="fas fa-terminal me-1"></i>命令中心
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="backups">
+                            <i class="fas fa-database me-1"></i>备份管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="scan">
+                            <i class="fas fa-search me-1"></i>网络扫描
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="config">
+                            <i class="fas fa-code-compare me-1"></i>配置查看
+                        </a>
+                    </li>
+                    <li class="nav-item" id="nav-users" style="display: none;">
+                        <a class="nav-link" href="#" data-page="users">
+                            <i class="fas fa-users-cog me-1"></i>用户管理
+                        </a>
+                    </li>
+                </ul>
+                <!-- 用户信息和登出 -->
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span id="nav-username">{{ user.display_name if user else '用户' }}</span>
+                            <span class="badge bg-light text-primary ms-1" id="nav-role">{{ user.role if user else '' }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text text-muted small">
+                                <i class="fas fa-id-badge me-1"></i>{{ user.role if user else '' }} 权限
+                            </span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-1"></i>退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== 主内容区域 ==================== -->
+    <div class="container-fluid py-4">
+
+        <!-- ========== 仪表盘页面 ========== -->
+        <div id="page-dashboard" class="page-section">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="page-title"><i class="fas fa-tachometer-alt me-2"></i>系统仪表盘</h2>
+                    <hr>
+                </div>
+            </div>
+
+            <!-- 统计卡片行 -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="card stat-card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex align-items-center">
+                            <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                                <i class="fas fa-server fa-2x"></i>
+                            </div>
+                            <div class="ms-3">
+                                <div class="stat-label text-muted">设备总数</div>
+                                <div class="stat-value" id="stat-device-count">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card stat-card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex align-items-center">
+                            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                                <i class="fas fa-check-circle fa-2x"></i>
+                            </div>
+                            <div class="ms-3">
+                                <div class="stat-label text-muted">在线设备</div>
+                                <div class="stat-value" id="stat-online-count">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card stat-card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex align-items-center">
+                            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="fas fa-database fa-2x"></i>
+                            </div>
+                            <div class="ms-3">
+                                <div class="stat-label text-muted">备份文件数</div>
+                                <div class="stat-value" id="stat-backup-count">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设备概览卡片 -->
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0"><i class="fas fa-server me-2"></i>设备概览</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>设备名称</th>
+                                            <th>IP 地址</th>
+                                            <th>设备型号</th>
+                                            <th>状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboard-device-table">
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-4">
+                                                <i class="fas fa-spinner fa-spin me-2"></i>正在加载设备信息...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0"><i class="fas fa-history me-2"></i>最近备份</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="recent-backups-list" class="list-group list-group-flush">
+                                <div class="text-center text-muted py-4">
+                                    <i class="fas fa-spinner fa-spin me-2"></i>正在加载...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 设备管理页面 ========== -->
+        <div id="page-devices" class="page-section d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="page-title"><i class="fas fa-server me-2"></i>设备管理</h2>
+                    <hr>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- 左侧：设备列表 -->
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">设备列表</h5>
+                            <button class="btn btn-sm btn-outline-primary" id="btn-refresh-devices">
+                                <i class="fas fa-sync-alt"></i> 刷新
+                            </button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="device-list" class="list-group list-group-flush">
+                                <div class="text-center text-muted py-4">
+                                    <i class="fas fa-spinner fa-spin me-2"></i>正在加载设备...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：设备详情 -->
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0" id="device-detail-title">设备详情</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="device-detail-placeholder" class="text-center text-muted py-5">
+                                <i class="fas fa-mouse-pointer fa-3x mb-3 d-block"></i>
+                                <p>请从左侧列表选择一个设备查看详情</p>
+                            </div>
+                            <div id="device-detail-content" class="d-none">
+                                <!-- 基本信息 -->
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <label class="detail-label">设备名称</label>
+                                            <div class="detail-value" id="detail-name">-</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <label class="detail-label">IP 地址</label>
+                                            <div class="detail-value" id="detail-ip">-</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <label class="detail-label">设备型号</label>
+                                            <div class="detail-value" id="detail-model">-</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 设备操作 -->
+                                <h6 class="border-bottom pb-2 mb-3"><i class="fas fa-cogs me-2"></i>设备操作</h6>
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-3">
+                                        <button class="btn btn-outline-primary w-100" id="btn-test-connection">
+                                            <i class="fas fa-plug me-1"></i>测试连接
+                                        </button>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-outline-success w-100" id="btn-get-config">
+                                            <i class="fas fa-file-code me-1"></i>获取配置
+                                        </button>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-outline-warning w-100" id="btn-backup-now">
+                                            <i class="fas fa-download me-1"></i>立即备份
+                                        </button>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-outline-danger w-100" id="btn-delete-device">
+                                            <i class="fas fa-trash me-1"></i>删除设备
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 设备配置预览 -->
+                                <h6 class="border-bottom pb-2 mb-3"><i class="fas fa-code me-2"></i>运行配置</h6>
+                                <div class="config-preview-box">
+                                    <pre id="device-config-preview" class="mb-0"><code class="text-muted">点击"获取配置"按钮查看设备运行配置...</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 命令中心页面 ========== -->
+        <div id="page-commands" class="page-section d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="page-title"><i class="fas fa-terminal me-2"></i>命令中心</h2>
+                    <hr>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- 左侧：命令输入 -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0"><i class="fas fa-edit me-2"></i>命令生成</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- 设备选择 -->
+                            <div class="mb-3">
+                                <label for="cmd-device-select" class="form-label fw-bold">选择目标设备</label>
+                                <select class="form-select" id="cmd-device-select">
+                                    <option value="">-- 请选择设备 --</option>
+                                </select>
+                            </div>
+
+                            <!-- 口语化输入 -->
+                            <div class="mb-3">
+                                <label for="cmd-natural-input" class="form-label fw-bold">
+                                    口语化配置描述
+                                    <small class="text-muted">(AI 将自动转换为 CLI 命令)</small>
+                                </label>
+                                <textarea class="form-control" id="cmd-natural-input" rows="4"
+                                    placeholder="例如：帮我创建vlan10和vlan20，并将端口1划入vlan10"></textarea>
+                            </div>
+
+                            <!-- 生成按钮 -->
+                            <div class="d-grid mb-3">
+                                <button class="btn btn-primary" id="btn-generate-cmd">
+                                    <i class="fas fa-magic me-1"></i>生成 CLI 命令
+                                </button>
+                            </div>
+
+                            <hr>
+
+                            <!-- 生成的命令（可编辑） -->
+                            <div class="mb-3">
+                                <label for="cmd-editor" class="form-label fw-bold">
+                                    CLI 命令
+                                    <small class="text-muted">(可手动编辑修改)</small>
+                                </label>
+                                <textarea class="form-control font-monospace" id="cmd-editor" rows="10"
+                                    placeholder="生成的命令将显示在这里，您也可以手动输入命令..." readonly></textarea>
+                            </div>
+
+                            <!-- 操作按钮 -->
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-success flex-fill" id="btn-execute-cmd" disabled>
+                                    <i class="fas fa-play me-1"></i>执行配置
+                                </button>
+                                <button class="btn btn-primary flex-fill" id="btn-save-cmd" disabled>
+                                    <i class="fas fa-save me-1"></i>保存配置
+                                </button>
+                                <button class="btn btn-warning flex-fill" id="btn-backup-cmd" disabled>
+                                    <i class="fas fa-download me-1"></i>备份配置
+                                </button>
+                                <button class="btn btn-secondary" id="btn-clear-cmd">
+                                    <i class="fas fa-eraser me-1"></i>清空
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：执行结果 -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-scroll me-2"></i>执行结果</h5>
+                            <span class="badge bg-secondary" id="result-status">等待执行</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="cmd-output" class="output-box">
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-terminal fa-3x mb-3 d-block"></i>
+                                    <p>执行命令后，结果将显示在这里</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 备份管理页面 ========== -->
+        <div id="page-backups" class="page-section d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="page-title"><i class="fas fa-database me-2"></i>备份管理</h2>
+                    <hr>
+                </div>
+            </div>
+
+            <!-- 备份操作栏 -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-server"></i></span>
+                        <select class="form-select" id="backup-device-select">
+                            <option value="">-- 选择设备 --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" id="btn-query-backups">
+                        <i class="fas fa-search me-1"></i>查询备份
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-success w-100" id="btn-create-backup">
+                        <i class="fas fa-plus me-1"></i>新建备份
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100" id="btn-refresh-backups">
+                        <i class="fas fa-sync-alt me-1"></i>刷新
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-danger w-100" id="btn-delete-backup-device" disabled>
+                        <i class="fas fa-trash me-1"></i>删除设备
+                    </button>
+                </div>
+            </div>
+
+            <!-- 备份任务进度条（新建备份时显示） -->
+            <div id="backup-progress-area" class="d-none mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="fw-bold"><i class="fas fa-spinner fa-spin me-2"></i>正在备份...</span>
+                            <span id="backup-progress-text">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" id="backup-progress-bar"
+                                style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 备份列表 -->
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0" id="backup-list-title">备份列表</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>设备名称</th>
+                                            <th>备份文件</th>
+                                            <th>备份时间</th>
+                                            <th>文件大小</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="backup-table-body">
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-4">
+                                                <i class="fas fa-info-circle me-2"></i>请选择设备后查询备份列表
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 网络扫描页面 ========== -->
+        <div id="page-scan" class="page-section d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="page-title"><i class="fas fa-search me-2"></i>网络设备扫描</h2>
+                    <hr>
+                </div>
+            </div>
+
+            <!-- 扫描控制区 -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-network-wired"></i></span>
+                        <input type="text" class="form-control" id="scan-host" value="127.0.0.1" placeholder="扫描主机">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-text">起始端口</span>
+                        <input type="number" class="form-control" id="scan-port-start" value="2000">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-text">结束端口</span>
+                        <input type="number" class="form-control" id="scan-port-end" value="2050">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" id="btn-start-scan">
+                        <i class="fas fa-search me-1"></i>开始扫描
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100" id="btn-refresh-scan">
+                        <i class="fas fa-sync-alt me-1"></i>刷新结果
+                    </button>
+                </div>
+            </div>
+
+            <!-- 扫描进度条 -->
+            <div id="scan-progress-area" class="d-none mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="fw-bold"><i class="fas fa-spinner fa-spin me-2"></i>正在扫描...</span>
+                            <span id="scan-progress-text">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" id="scan-progress-bar"
+                                style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 扫描结果表格 -->
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0" id="scan-result-title">扫描结果</h5>
+                            <span class="badge bg-primary" id="scan-device-count">0 台设备</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>端口</th>
+                                            <th>设备型号</th>
+                                            <th>设备描述</th>
+                                            <th>状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="scan-table-body">
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-4">
+                                                <i class="fas fa-info-circle me-2"></i>点击"开始扫描"发现 eNSP 中的设备
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 注册设备模态框 -->
+            <div class="modal fade" id="registerDeviceModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title"><i class="fas fa-plus-circle me-2"></i>注册设备</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="register-device-form">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">设备名称</label>
+                                    <input type="text" class="form-control" id="register-device-name" required>
+                                    <div class="form-text">用于标识设备的唯一名称</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">设备 IP</label>
+                                    <input type="text" class="form-control" id="register-device-ip" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">设备型号</label>
+                                    <select class="form-select" id="register-device-model">
+                                        <option value="S5700">华为 S5700 交换机</option>
+                                        <option value="S3700">华为 S3700 交换机</option>
+                                        <option value="AR2220">华为 AR2220 路由器</option>
+                                        <option value="Huawei">其他华为设备</option>
+                                        <option value="Cisco">思科设备</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">设备描述</label>
+                                    <input type="text" class="form-control" id="register-device-desc" placeholder="可选">
+                                </div>
+                                <input type="hidden" id="register-device-port">
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                            <button type="button" class="btn btn-primary" id="btn-confirm-register">
+                                <i class="fas fa-check me-1"></i>确认注册
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 配置查看页面 ========== -->
+        <div id="page-config" class="page-section d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="page-title"><i class="fas fa-code-compare me-2"></i>配置查看与比较</h2>
+                    <hr>
+                </div>
+            </div>
+
+            <!-- 配置查看模式切换 -->
+            <ul class="nav nav-tabs mb-4" id="config-tabs">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-config-tab="view">
+                        <i class="fas fa-eye me-1"></i>查看配置
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-config-tab="compare">
+                        <i class="fas fa-code-compare me-1"></i>配置比较
+                    </a>
+                </li>
+            </ul>
+
+            <!-- 查看配置标签页 -->
+            <div id="config-tab-view">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white border-bottom">
+                                <h6 class="mb-0">选择设备和备份</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">设备</label>
+                                    <select class="form-select" id="view-device-select">
+                                        <option value="">-- 选择设备 --</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">备份文件</label>
+                                    <select class="form-select" id="view-backup-select" disabled>
+                                        <option value="">-- 请先选择设备 --</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary w-100" id="btn-view-config" disabled>
+                                    <i class="fas fa-eye me-1"></i>查看配置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white border-bottom">
+                                <h6 class="mb-0" id="view-config-title">配置内容</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="config-view-box" id="config-view-content">
+                                    <div class="text-center text-muted py-5">
+                                        <i class="fas fa-file-code fa-3x mb-3 d-block"></i>
+                                        <p>选择设备和备份文件后点击查看</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 配置比较标签页 -->
+            <div id="config-tab-compare" class="d-none">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-5">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white border-bottom bg-light">
+                                <h6 class="mb-0"><i class="fas fa-file me-2"></i>配置 A (基准)</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <select class="form-select form-select-sm mb-2" id="compare-device-a">
+                                        <option value="">-- 选择设备 --</option>
+                                    </select>
+                                    <select class="form-select form-select-sm" id="compare-backup-a" disabled>
+                                        <option value="">-- 请先选择设备 --</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-center justify-content-center">
+                        <button class="btn btn-primary" id="btn-compare-config" disabled>
+                            <i class="fas fa-code-compare me-1"></i><br>开始比较
+                        </button>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white border-bottom bg-light">
+                                <h6 class="mb-0"><i class="fas fa-file me-2"></i>配置 B (对比)</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <select class="form-select form-select-sm mb-2" id="compare-device-b">
+                                        <option value="">-- 选择设备 --</option>
+                                    </select>
+                                    <select class="form-select form-select-sm" id="compare-backup-b" disabled>
+                                        <option value="">-- 请先选择设备 --</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 比较结果 -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom d-flex justify-content-between">
+                        <h6 class="mb-0">比较结果</h6>
+                        <div>
+                            <span class="badge bg-danger me-1" id="compare-stat-removed">删除: 0</span>
+                            <span class="badge bg-success me-1" id="compare-stat-added">新增: 0</span>
+                            <span class="badge bg-secondary" id="compare-stat-unchanged">未变: 0</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="config-diff-box" id="config-diff-content">
+                            <div class="text-center text-muted py-5">
+                                <i class="fas fa-code-compare fa-3x mb-3 d-block"></i>
+                                <p>选择两份配置文件后点击"开始比较"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 用户管理页面（仅管理员可见） ========== -->
+        <div id="page-users" class="page-section d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="page-title"><i class="fas fa-users-cog me-2"></i>用户管理</h2>
+                    <hr>
+                </div>
+            </div>
+
+            <!-- 操作栏 -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <button class="btn btn-primary" id="btn-add-user">
+                        <i class="fas fa-user-plus me-1"></i>添加用户
+                    </button>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-outline-secondary" id="btn-refresh-users">
+                        <i class="fas fa-sync-alt me-1"></i>刷新
+                    </button>
+                </div>
+            </div>
+
+            <!-- 用户列表 -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>用户列表</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>用户名</th>
+                                    <th>显示名称</th>
+                                    <th>角色</th>
+                                    <th>权限</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">
+                                        <i class="fas fa-spinner fa-spin me-2"></i>正在加载用户信息...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 添加/编辑用户模态框 -->
+            <div class="modal fade" id="userModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="userModalTitle">
+                                <i class="fas fa-user-plus me-2"></i>添加用户
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="user-form">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">用户名</label>
+                                    <input type="text" class="form-control" id="user-username" required>
+                                    <div class="form-text">用户名至少3个字符</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">密码</label>
+                                    <input type="password" class="form-control" id="user-password" required>
+                                    <div class="form-text">密码至少6个字符</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">显示名称</label>
+                                    <input type="text" class="form-control" id="user-display-name">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">角色</label>
+                                    <select class="form-select" id="user-role">
+                                        <option value="viewer">只读用户</option>
+                                        <option value="admin">管理员</option>
+                                    </select>
+                                    <div class="form-text">管理员拥有所有权限，只读用户只能查看</div>
+                                </div>
+                                <input type="hidden" id="user-edit-mode" value="add">
+                                <input type="hidden" id="user-original-username" value="">
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                            <button type="button" class="btn btn-primary" id="btn-save-user">
+                                <i class="fas fa-save me-1"></i>保存
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 权限设置模态框 -->
+            <div class="modal fade" id="permissionsModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="fas fa-shield-alt me-2"></i>设置权限
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>为用户 <strong id="perm-username"></strong> 设置权限：</p>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="perm-view" checked>
+                                <label class="form-check-label" for="perm-view">
+                                    <i class="fas fa-eye me-1"></i>查看 - 查看设备、备份、配置
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="perm-edit">
+                                <label class="form-check-label" for="perm-edit">
+                                    <i class="fas fa-edit me-1"></i>编辑 - 编辑设备、生成命令
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="perm-execute">
+                                <label class="form-check-label" for="perm-execute">
+                                    <i class="fas fa-play me-1"></i>执行 - 执行命令、测试连接
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="perm-backup">
+                                <label class="form-check-label" for="perm-backup">
+                                    <i class="fas fa-database me-1"></i>备份 - 创建、删除备份
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="perm-manage-users">
+                                <label class="form-check-label" for="perm-manage-users">
+                                    <i class="fas fa-users-cog me-1"></i>用户管理 - 管理其他用户
+                                </label>
+                            </div>
+                            <input type="hidden" id="perm-target-username" value="">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                            <button type="button" class="btn btn-primary" id="btn-save-permissions">
+                                <i class="fas fa-save me-1"></i>保存权限
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== 消息提示 Toast ==================== -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="app-toast" class="toast" role="alert">
+            <div class="toast-header">
+                <i class="fas fa-info-circle me-2 text-primary" id="toast-icon"></i>
+                <strong class="me-auto" id="toast-title">提示</strong>
+                <small id="toast-time">刚刚</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toast-body">消息内容</div>
+        </div>
+    </div>
+
+    <!-- ==================== 加载遮罩 ==================== -->
+    <div id="loading-overlay" class="d-none">
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">加载中...</span>
+            </div>
+            <p class="mt-3 text-muted" id="loading-text">正在处理，请稍候...</p>
+        </div>
+    </div>
+
+    <!-- ==================== 配置内容模态框 ==================== -->
+    <div class="modal fade" id="configModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="configModalTitle">配置内容</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <pre class="config-modal-content" id="configModalBody"></pre>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary" id="btn-copy-config">
+                        <i class="fas fa-copy me-1"></i>复制配置
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery 3 -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <!-- 自定义 JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+    <!-- 粒子动画 -->
+    <script>
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouseX = 0;
+        let mouseY = 0;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.4 + 0.1;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                const dx = mouseX - this.x;
+                const dy = mouseY - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < 120) {
+                    this.x -= dx * 0.01;
+                    this.y -= dy * 0.01;
+                }
+
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function createParticles() {
+            const count = Math.min(60, Math.floor(canvas.width * canvas.height / 20000));
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+        createParticles();
+
+        function drawConnections() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 150) {
+                        const opacity = (1 - distance / 150) * 0.2;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0, 255, 255, ${opacity})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            drawConnections();
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

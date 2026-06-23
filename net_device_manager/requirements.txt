@@ -1,0 +1,14 @@
+# 网络设备自动配置备份系统 - 依赖清单
+
+# Flask Web 框架
+flask>=2.3.0
+
+# HTTP 请求库（用于调用 DeepSeek API）
+requests>=2.31.0
+
+# 系统监控（可选，用于服务器信息采集）
+psutil>=5.9.0
+
+# SSH/Telnet 网络设备连接库
+netmiko>=4.0.0
+paramiko>=3.0.0
