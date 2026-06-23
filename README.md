@@ -209,9 +209,9 @@ MIT License
 
 ## 联系方式
 
-- 项目维护者：[Your Name]
-- 邮箱：[your.email@example.com]
-- 项目地址：[GitHub Repository URL]
+- 项目维护者：[DAOYOU]
+- 邮箱：[daoyou369852@163.com]
+
 
 ## 更新日志
 
